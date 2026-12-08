@@ -100,6 +100,9 @@ streamlit run app.py
 - Improve generalization to real-world images.
 - Add more crop disease categories.
 
+## Application Screenshot
+
+
 ## 👨‍💻 Author
 
 **Dwijesh Tatipigari**
