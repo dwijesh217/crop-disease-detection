@@ -7,6 +7,10 @@ import os
 from PIL import Image
 
 
+# Get project folder path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
 # Page configuration
 st.set_page_config(
     page_title="Crop Disease Detection",
@@ -56,14 +60,22 @@ st.sidebar.info(
 def load_models():
 
     # Leaf validation model
+    leaf_model_path = os.path.join(
+        BASE_DIR, "leaf_validator.keras"
+    )
+
     leaf_model = tf.keras.models.load_model(
-        "leaf_validator.keras",
+        leaf_model_path,
         safe_mode=False
     )
 
     # Crop disease classification model
+    disease_model_path = os.path.join(
+        BASE_DIR, "mobilenet_finetuned.keras"
+    )
+
     disease_model = tf.keras.models.load_model(
-        "mobilenet_finetuned.keras",
+        disease_model_path,
         custom_objects={
             "preprocess_input":
                 tf.keras.applications.mobilenet_v2.preprocess_input
@@ -73,13 +85,22 @@ def load_models():
 
     return leaf_model, disease_model
 
-st.write("Files available to Streamlit:", os.listdir(os.path.dirname(__file__)))
+
+# Load models
 leaf_model, model = load_models()
 
 
-# Load class names from text file
-with open("class_names.txt", "r") as file:
-    class_names = [line.strip() for line in file if line.strip()]
+# Load class names
+class_names_path = os.path.join(
+    BASE_DIR, "class_names.txt"
+)
+
+with open(class_names_path, "r") as file:
+    class_names = [
+        line.strip()
+        for line in file
+        if line.strip()
+    ]
 
 
 # Image uploader
@@ -92,7 +113,6 @@ uploaded_file = st.file_uploader(
 if uploaded_file is not None:
 
     try:
-        # Open image
         image = Image.open(uploaded_file).convert("RGB")
 
     except Exception:
@@ -113,22 +133,16 @@ if uploaded_file is not None:
     # Prediction button
     if st.button("Predict Disease"):
 
-        # Resize image
         resized_image = image.resize((224, 224))
 
-        # Convert image to NumPy array
         image_array = np.array(resized_image)
 
-        # Add batch dimension
         image_array = np.expand_dims(
             image_array,
             axis=0
         )
 
-        # --------------------------------
         # STEP 1: LEAF VALIDATION
-        # --------------------------------
-
         leaf_prediction = leaf_model.predict(
             image_array,
             verbose=0
@@ -138,7 +152,6 @@ if uploaded_file is not None:
             leaf_prediction[0][0]
         )
 
-        # Reject non-leaf images
         if non_leaf_probability >= 0.5:
 
             st.error(
@@ -155,24 +168,17 @@ if uploaded_file is not None:
                 "Now identifying possible disease..."
             )
 
-        # --------------------------------
         # STEP 2: DISEASE CLASSIFICATION
-        # --------------------------------
-
         predictions = model.predict(
             image_array,
             verbose=0
         )
 
-        # Get Top 3 prediction indices
         top_3_indices = np.argsort(
             predictions[0]
         )[-3:][::-1]
 
-        # --------------------------------
         # STEP 3: DISPLAY RESULTS
-        # --------------------------------
-
         st.subheader("🏆 Top 3 Prediction Results")
 
         for rank, index in enumerate(
@@ -199,7 +205,6 @@ if uploaded_file is not None:
 
                 st.progress(confidence / 100)
 
-        # Display warning
         st.warning(
             "This is an experimental ML prediction, "
             "not a confirmed plant disease diagnosis. "
