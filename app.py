@@ -86,7 +86,16 @@ def load_models():
     return leaf_model, disease_model
 
 
-# Load models
+leaf_model_path = os.path.join(BASE_DIR, "leaf_validator.keras")
+
+st.write("Project folder:", BASE_DIR)
+st.write("Model exists:", os.path.isfile(leaf_model_path))
+
+if os.path.isfile(leaf_model_path):
+    st.write("Model size (MB):", round(
+        os.path.getsize(leaf_model_path) / (1024 * 1024), 2
+    ))
+
 leaf_model, model = load_models()
 
 
