@@ -73,7 +73,7 @@ def load_models():
 
     return leaf_model, disease_model
 
-
+st.write("Files available to Streamlit:", os.listdir(os.path.dirname(__file__)))
 leaf_model, model = load_models()
 
 
