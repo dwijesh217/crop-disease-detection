@@ -100,8 +100,13 @@ streamlit run app.py
 - Improve generalization to real-world images.
 - Add more crop disease categories.
 
-## Application Screenshot
+## Application Screenshots
 
+### Screenshot 1
+![Crop Disease Detection App - Screenshot 1](application_image.png)
+
+### Screenshot 2
+![Crop Disease Detection App - Screenshot 2](application_image%282%29.png)
 
 ## 👨‍💻 Author
 
